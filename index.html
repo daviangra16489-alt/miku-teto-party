@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#11132d">
+<title>MIKU&TETO PARTY — Versão 0.1</title>
+<style>
+:root{--cyan:#62e2e7;--pink:#ff71ae;--bg:#11132d;--panel:#202348}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#292454,var(--bg) 62%);color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:min(100%,520px);padding:14px 14px 24px}
+header{text-align:center;padding:7px 0 10px}
+h1{font-size:clamp(25px,7vw,36px);margin:0}
+h1 .m{color:var(--cyan)}h1 .t{color:var(--pink)}
+.sub{color:#c7c9e8;font-size:13px;margin-top:5px}
+.stats{display:flex;gap:9px;margin:10px 0}
+.stat{flex:1;background:#202348;border:1px solid #3a3c68;border-radius:14px;padding:9px;text-align:center}
+.stat small{display:block;color:#c9cbed;font-size:11px}.stat strong{font-size:clamp(20px,5vw,26px);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+#game{position:relative;background:#171a39;border:1px solid #474974;border-radius:20px;overflow:hidden;height:min(54vh,500px);min-height:310px;touch-action:manipulation}
+canvas{width:100%;height:100%;display:block;touch-action:manipulation}
+#countdown{position:absolute;inset:0;z-index:8;align-items:center;justify-content:center;font-size:clamp(64px,20vw,110px);font-weight:1000;color:#fff;text-shadow:0 0 12px #62e2e7,0 0 35px #ff71ae;background:#11132d66;pointer-events:none}#countdown:not(.hidden){display:flex}
+#judgement{position:absolute;left:0;right:0;top:28%;z-index:7;text-align:center;font-size:clamp(24px,7vw,38px);font-weight:1000;font-style:italic;pointer-events:none;text-shadow:0 0 8px currentColor,0 0 22px currentColor;animation:judgePop .28s ease-out}
+#judgement.hidden{display:none}
+@keyframes judgePop{from{transform:scale(.65);opacity:.2}to{transform:scale(1);opacity:1}}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:17px;background:linear-gradient(150deg,#11132deF,#25204ceF)}
+.screen.hidden{display:none}
+/* BETA 2.0: layout mobile e botão principal sempre visível no topo */
+#previewScreen{align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden;padding:8px;overscroll-behavior:contain}
+#previewScreen .panel{margin:0 auto;padding:10px 12px;max-width:360px;flex:0 0 auto;width:100%}
+#previewScreen .logo{font-size:clamp(20px,5vw,30px);margin-bottom:6px}
+#previewScreen .avatarDoll{width:76px;height:76px;font-size:40px;margin:8px auto}
+#previewScreen .previewName{font-size:18px;margin-bottom:4px}
+#previewScreen p{margin:6px 0;font-size:12px}
+#previewScreen .actions{margin-top:8px}
+#confirmCharacter{position:relative !important;top:auto !important;left:auto !important;z-index:10;display:block !important;visibility:visible !important;opacity:1 !important;width:100%;min-height:52px;font-size:17px;padding:14px 10px;margin:0 0 10px;box-shadow:0 4px 14px #0007;touch-action:manipulation;pointer-events:auto;flex-shrink:0}
+#previewScreen .actions{display:flex;flex-direction:column}
+@media(max-height:520px){#previewScreen{padding:5px}#previewScreen .panel{padding:8px}#confirmCharacter{min-height:48px;padding:12px 8px;margin-bottom:8px}#previewScreen .avatarDoll{width:60px;height:60px;font-size:32px;margin:5px auto}#previewScreen p{font-size:11px}}
+.panel{width:100%;max-width:340px;background:#202348;border:1px solid #50527f;border-radius:22px;padding:21px 17px;box-shadow:0 12px 40px #0005}
+.logo{font-size:36px;margin-bottom:3px}
+ .avatarDoll{width:104px;height:104px;margin:12px auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;border:4px solid var(--cyan);background:radial-gradient(circle at 35% 25%,#ffffff55,#62e2e733 48%,#11132d 100%);box-shadow:0 0 24px #62e2e766;position:relative}
+ .avatarDoll:after{content:"✦";position:absolute;right:-5px;top:-7px;font-size:23px;color:var(--pink);text-shadow:0 0 10px var(--pink)}
+ .previewName{font-weight:800;font-size:20px;color:var(--cyan);margin-bottom:8px;overflow-wrap:anywhere}.panel h2{margin:0 0 8px;font-size:23px}.panel p{color:#e0e2ff;font-size:13px;line-height:1.45}
+button{font:inherit;font-weight:750;border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(100deg,var(--cyan),#a3f0d9);color:#142039;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98)}
+#googleLogin{font-size:12px;padding:10px 12px;opacity:.9}
+.secondary{background:#34375f;color:white;border:1px solid #65689b}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.songlist{display:grid;gap:9px;margin:14px 0;text-align:left}
+.song{display:flex;align-items:center;gap:10px;width:100%;background:#292d59;color:#fff;border:2px solid transparent;padding:11px;border-radius:14px;text-align:left}
+.song.selected{border-color:var(--cyan);background:#2b3762}
+.song .emoji{font-size:25px;width:35px;text-align:center}
+.song strong{display:block;font-size:14px}.song small{display:block;color:#c7c9e8;font-size:11px;font-weight:500;margin-top:2px}
+.song .check{margin-left:auto;color:var(--cyan);font-size:20px}
+.field{display:grid;gap:6px;text-align:left;margin:12px 0;color:#e0e2ff;font-size:13px;font-weight:700}
+.field input,.field select{width:100%;padding:11px;border-radius:11px;border:1px solid #626596;background:#151832;color:#fff;font:inherit}
+.avatarChoices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.avatarChoice{font-size:25px;padding:8px 12px;background:#30345f;color:#fff;border:2px solid transparent}
+.avatarChoice.selected{border-color:var(--cyan)}
+.colorChoices{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.colorChoice{width:32px;height:32px;padding:0;border:3px solid #ffffff55;border-radius:50%}
+.colorChoice.selected{outline:3px solid white;outline-offset:2px}
+.topActions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px}
+.lane{height:64px;border-radius:12px;color:#fff;font-size:36px;font-weight:900;border:0;background:transparent!important;padding:4px;text-shadow:0 0 5px currentColor,0 0 16px currentColor;box-shadow:none;touch-action:manipulation}
+.lane:nth-child(1){color:#62e2e7}.lane:nth-child(2){color:#a78bfa}.lane:nth-child(3){color:#ff71ae}.lane:nth-child(4){color:#ff8a9d}.lane:active{transform:scale(1.14);background:transparent!important}
+.help{text-align:center;color:#c7c9e8;font-size:12px;line-height:1.5;margin:11px 5px 0}
+footer{text-align:center;font-size:11px;color:#9da2cc;margin-top:12px}
+#gameArea.hidden,.stats.hidden,.controls.hidden,.help.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span class="m">MIKU</span> + <span class="t">TETO</span> 🎵</h1><div class="sub">VERSÃO 0.1 • PRIMEIRO LANÇAMENTO</div></header>
+<div class="stats hidden" id="stats">
+ <div class="stat"><small>PONTOS</small><strong id="score">0</strong></div>
+ <div class="stat"><small>COMBO</small><strong id="combo">0</strong></div>
+ <div class="stat"><small>TEMPO</small><strong id="time">60</strong></div>
+</div>
+<section id="game">
+ <canvas id="board" aria-label="Área do jogo de ritmo"></canvas><div id="countdown" class="hidden" aria-live="assertive">3</div><div id="judgement" class="hidden" aria-live="polite"></div>
+ <div class="screen" id="home"><div class="panel">
+  <div class="logo">🎤✨🎶</div><h2>Bem-vindo!</h2>
+  <p>Entre no palco com Miku e Teto! Escolha uma música e toque nas notas no ritmo para marcar pontos.</p>
+  <div class="actions"><button id="goCharacter">JOGAR AGORA 🎵</button><button class="secondary" id="openSettings">⚙️ CONFIGURAÇÕES</button><button class="secondary" id="googleLogin">ENTRAR COM GOOGLE (EM BREVE)</button></div>
+  <p style="font-size:11px;margin-bottom:0">MIKU&TETO PARTY v0.1 • feito para jogar no navegador</p>
+ </div></div>
+ <div class="screen hidden" id="characterScreen"><div class="panel">
+  <div class="logo" id="avatarPreview">🎤</div><h2>Crie seu personagem!</h2><p>Esse avatar vai representar você durante as músicas.</p>
+  <label class="field">Nome do jogador<input id="playerName" maxlength="16" placeholder="Ex.: Davi" value="Player"></label>
+  <div class="field">Escolha seu avatar<div class="avatarChoices"><button class="avatarChoice selected" data-avatar="🎤">🎤</button><button class="avatarChoice" data-avatar="⭐">⭐</button><button class="avatarChoice" data-avatar="🐱">🐱</button><button class="avatarChoice" data-avatar="🐰">🐰</button><button class="avatarChoice" data-avatar="🎧">🎧</button></div></div>
+  <div class="field">Cor do personagem<div class="colorChoices"><button class="colorChoice selected" data-color="#62e2e7" style="background:#62e2e7" aria-label="Ciano"></button><button class="colorChoice" data-color="#ff71ae" style="background:#ff71ae" aria-label="Rosa"></button><button class="colorChoice" data-color="#a78bfa" style="background:#a78bfa" aria-label="Roxo"></button><button class="colorChoice" data-color="#facc15" style="background:#facc15" aria-label="Amarelo"></button></div></div>
+  <div class="actions"><button class="secondary" id="backCharacter">VOLTAR</button><button id="saveCharacter">SALVAR E ESCOLHER MÚSICA ▶</button></div>
+ </div></div>
+ <div class="screen hidden" id="previewScreen"><div class="panel">
+  <button id="confirmCharacter" class="previewStart">CONTINUAR! 🎵</button><div class="logo">✨ SEU PERSONAGEM ✨</div><div class="avatarDoll" id="finalAvatar">🎤</div>
+  <div class="previewName" id="finalPlayerName">Player</div>
+  <p>Esse é o bonequinho que vai representar você durante as músicas!</p>
+  <div class="actions"><button class="secondary" id="editCharacter">EDITAR PERSONAGEM</button></div>
+ </div></div>
+ <div class="screen hidden" id="settingsScreen"><div class="panel">
+  <div class="logo">⚙️</div><h2>Configurações</h2><p>Ajuste a dificuldade para combinar com seu ritmo.</p>
+  <label class="field">Velocidade das notas <strong id="speedLabel">Normal</strong><input id="speedSetting" type="range" min="70" max="130" value="100"></label>
+  <label class="field">Duração da partida<select id="durationSetting"><option value="30">30 segundos</option><option value="60" selected>60 segundos</option><option value="90">90 segundos</option></select></label>
+  <p style="font-size:11px">A música eletrônica retrô é sintetizada pelo navegador. Use os controles para ajustar velocidade e duração.</p>
+  <div class="actions"><button id="saveSettings">SALVAR CONFIGURAÇÕES</button></div>
+ </div></div>
+ <div class="screen hidden" id="songScreen"><div class="panel">
+  <h2>Escolha sua música</h2><p>Selecione o ritmo para sua partida:</p>
+  <div class="songlist">
+   <button class="song selected" data-song="miku"><span class="emoji">🩵</span><span><strong>Miku Pop</strong><small>Calmo • notas mais espaçadas</small></span><span class="check">✓</span></button>
+   <button class="song" data-song="mix"><span class="emoji">🎶</span><span><strong>Vocaloid Mix</strong><small>Normal • ritmo equilibrado</small></span><span class="check"></span></button>
+   <button class="song" data-song="teto"><span class="emoji">🩷</span><span><strong>Teto Turbo</strong><small>Rápido • mais notas</small></span><span class="check"></span></button>
+  </div>
+  <div class="actions"><button class="secondary" id="backHome">VOLTAR</button><button id="playSong">JOGAR ▶</button></div>
+ </div></div>
+ <div class="screen hidden" id="result"><div class="panel">
+  <div class="logo">🏆</div><h2>Mandou bem!</h2><p id="resultText">Você terminou a música!</p>
+  <div class="actions"><button class="secondary" id="changeSong">TROCAR MÚSICA</button><button id="again">JOGAR DE NOVO</button></div>
+ </div></div>
+</section>
+<div class="controls hidden" id="controls" aria-label="Controles">
+ <button class="lane" data-lane="0" aria-label="Faixa 1">←</button>
+ <button class="lane" data-lane="1" aria-label="Faixa 2">↓</button>
+ <button class="lane" data-lane="2" aria-label="Faixa 3">↑</button>
+ <button class="lane" data-lane="3" aria-label="Faixa 4">→</button>
+</div>
+<div class="help hidden" id="help">Toque nas setas quando as notas chegarem perto da linha brilhante.<br>Acertos próximos da linha valem mais pontos!</div>
+<footer>MIKU&TETO PARTY v0.1 • música retrô sintetizada no navegador • sem faixas comerciais</footer>
+</main>
+<script>
+(() => {
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+const game=document.getElementById('game');
+const screens={home:document.getElementById('home'),character:document.getElementById('characterScreen'),preview:document.getElementById('previewScreen'),settings:document.getElementById('settingsScreen'),songs:document.getElementById('songScreen'),result:document.getElementById('result')};
+const stats=document.getElementById('stats'),controls=document.getElementById('controls'),help=document.getElementById('help');
+const scoreEl=document.getElementById('score'),comboEl=document.getElementById('combo'),timeEl=document.getElementById('time');
+const resultText=document.getElementById('resultText');
+let W=0,H=0,dpr=1,notes=[],playing=false,score=0,combo=0,remaining=60,last=0,spawn=0,raf=0;
+let selectedSong='miku',gameDuration=60,speedMultiplier=1,player={name:'Player',avatar:'🎤',color:'#62e2e7'},bestScore=0;try{player={...player,...JSON.parse(localStorage.getItem('mtPlayer')||'{}')};bestScore=Number(localStorage.getItem('mtBestScore')||0)}catch(e){}
+let songConfig={miku:{interval:.95,speed:.68},mix:{interval:.72,speed:.78},teto:{interval:.49,speed:.9}};
+const colors=['#62e2e7','#9285ff','#ff71ae','#ff8a9d'],targetRatio=.78;
+function showScreen(name){Object.values(screens).forEach(s=>s.classList.add('hidden'));if(screens[name])screens[name].classList.remove('hidden');
+ const inGame=name==='result'||name==='songs'?false:name==='home'?false:true;
+ stats.classList.toggle('hidden',!inGame);controls.classList.toggle('hidden',!inGame);help.classList.toggle('hidden',!inGame);draw();}
+function resize(){const r=game.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+function roundRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill)ctx.fill();else ctx.stroke();}
+function draw(){
+ if(!W||!H)return;ctx.clearRect(0,0,W,H);
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#1d2047');grad.addColorStop(1,'#11132d');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ const left=W*.055,right=W*.945,lw=(right-left)/4,target=H*targetRatio;
+ for(let i=0;i<4;i++){const x=left+i*lw;ctx.fillStyle='#292d59';roundRect(x+3,H*.06,lw-7,H*.88,12,true);ctx.fillStyle=colors[i]+'30';roundRect(x+5,target-5,lw-10,10,5,true);ctx.fillStyle=colors[i];ctx.font='bold '+Math.min(24,W*.06)+'px system-ui';ctx.textAlign='center';ctx.fillText(['←','↓','↑','→'][i],x+lw/2,H*.92);}
+ if(playing){ctx.fillStyle=player.color;ctx.beginPath();ctx.arc(W/2,H*.12,19,0,Math.PI*2);ctx.fill();ctx.font='23px system-ui';ctx.textAlign='center';ctx.fillText(player.avatar,W/2,H*.12+8);ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText(player.name.slice(0,16),W/2,H*.12+34);}
+ for(const n of notes){if(n.hit)continue;const x=left+n.lane*lw+8,y=n.y;ctx.shadowColor=colors[n.lane];ctx.shadowBlur=12;ctx.fillStyle=colors[n.lane];roundRect(x,y-15,lw-16,30,10,true);ctx.shadowBlur=0;ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;roundRect(x,y-15,lw-16,30,10,false);}
+ if(playing){ctx.fillStyle='#ffffff80';ctx.fillRect(left,target-2,right-left,4);ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('ACERTE AQUI',W/2,target-12);}
+}
+function updateStats(){scoreEl.textContent=score.toLocaleString('pt-BR');comboEl.textContent=combo.toLocaleString('pt-BR');timeEl.textContent=Math.max(0,Math.ceil(remaining));}
+let audioCtx=null,musicTimer=null,musicStep=0;
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();audioCtx.resume();stopMusic();musicStep=0;const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];musicTimer=setInterval(()=>{if(!playing)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='square';osc.frequency.value=melody[musicStep%melody.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.045,audioCtx.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.13);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.14);musicStep++;},160);}catch(e){/* áudio opcional se o navegador bloquear */}}
+function start(){notes=[];score=0;combo=0;remaining=gameDuration;playing=false;showScreen('play');updateStats();cancelAnimationFrame(raf);const cd=document.getElementById('countdown'),judge=document.getElementById('judgement');judge.classList.add('hidden');let count=3;cd.textContent='3';cd.classList.remove('hidden');try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){audioCtx=audioCtx||new AC();audioCtx.resume();}}catch(e){}const tick=()=>{if(count>1){count--;cd.textContent=String(count);countdownBeep(620);setTimeout(tick,700);}else{cd.classList.add('hidden');countdownBeep(880);remaining=gameDuration;playing=true;last=performance.now();spawn=.25;startMusic();updateStats();raf=requestAnimationFrame(loop);}};countdownBeep(620);setTimeout(tick,700);}
+function countdownBeep(freq){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.12);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.13);}catch(e){}}
+function end(){playing=false;stopMusic();if(score>bestScore){bestScore=score;try{localStorage.setItem('mtBestScore',String(bestScore))}catch(e){}}resultText.textContent=player.name+' fez '+score.toLocaleString('pt-BR')+' pontos, combo máximo de '+combo.toLocaleString('pt-BR')+'. Recorde: '+bestScore.toLocaleString('pt-BR')+'. Música: '+songName()+'.';showScreen('result');}
+function songName(){return {miku:'Miku Pop',mix:'Vocaloid Mix',teto:'Teto Turbo'}[selectedSong];}
+function loop(now){if(!playing)return;const dt=Math.min((now-last)/1000,.05);last=now;remaining-=dt;spawn-=dt;
+ const cfg=songConfig[selectedSong];if(spawn<=0){notes.push({lane:Math.floor(Math.random()*4),y:-20,hit:false});spawn=cfg.interval/speedMultiplier;}
+ const speed=H*cfg.speed*speedMultiplier;for(const n of notes){if(!n.hit)n.y+=speed*dt;if(!n.hit&&n.y>H*.91){n.hit=true;combo=0;}}
+ notes=notes.filter(n=>n.y<H+40);updateStats();draw();if(remaining<=0){remaining=0;updateStats();end();return;}raf=requestAnimationFrame(loop);}
+function showJudgement(label,color){const el=document.getElementById('judgement');el.textContent=label;el.style.color=color;el.classList.remove('hidden');el.style.animation='none';void el.offsetWidth;el.style.animation='judgePop .28s ease-out';clearTimeout(window._judgeTimer);window._judgeTimer=setTimeout(()=>el.classList.add('hidden'),550);}
+function hit(lane){if(!playing)return;const target=H*targetRatio;let chosen=null,dist=Infinity;for(const n of notes){if(!n.hit&&n.lane===lane){const d=Math.abs(n.y-target);if(d<dist){dist=d;chosen=n;}}}if(chosen&&dist<H*.17){chosen.hit=true;if(dist<H*.035){score+=100;showJudgement('PERFEITO!','#62e2e7');}else if(dist<H*.075){score+=80;showJudgement('INCRÍVEL!','#ff71ae');}else if(dist<H*.12){score+=60;showJudgement('NORMAL','#a78bfa');}else{score+=30;showJudgement('BAD','#ff8a9d');}combo++;}else{combo=0;showJudgement('ERROU!','#ff5c7a');}updateStats();draw();}
+document.getElementById('goCharacter').addEventListener('click',()=>showScreen('songs'));
+document.getElementById('backCharacter').addEventListener('click',()=>showScreen('home'));
+document.getElementById('saveCharacter').addEventListener('click',()=>{player.name=(document.getElementById('playerName').value.trim()||'Player').slice(0,16);try{localStorage.setItem('mtPlayer',JSON.stringify(player))}catch(e){}document.getElementById('finalAvatar').textContent=player.avatar;document.getElementById('finalAvatar').style.borderColor=player.color;document.getElementById('finalAvatar').style.boxShadow='0 0 24px '+player.color+'88';document.getElementById('finalPlayerName').textContent=player.name;showScreen('preview')});
+document.getElementById('editCharacter').addEventListener('click',()=>showScreen('character'));
+document.getElementById('confirmCharacter').addEventListener('click',()=>showScreen('songs'));
+document.getElementById('openSettings').addEventListener('click',()=>showScreen('settings'));
+document.getElementById('googleLogin').addEventListener('click',()=>alert('Login com Google ainda não está configurado na versão 0.1. Por enquanto, você pode jogar sem conta!'));
+document.getElementById('saveSettings').addEventListener('click',()=>{speedMultiplier=Number(document.getElementById('speedSetting').value)/100;gameDuration=Number(document.getElementById('durationSetting').value);showScreen('home')});
+document.getElementById('speedSetting').addEventListener('input',e=>{const v=Number(e.target.value);document.getElementById('speedLabel').textContent=v<90?'Lenta':v>110?'Rápida':'Normal'});
+document.querySelectorAll('[data-avatar]').forEach(b=>b.addEventListener('click',()=>{player.avatar=b.dataset.avatar;document.querySelectorAll('[data-avatar]').forEach(x=>x.classList.toggle('selected',x===b));document.getElementById('avatarPreview').textContent=player.avatar}));
+document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{player.color=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('selected',x===b))}));
+document.getElementById('backHome').addEventListener('click',()=>showScreen('home'));
+document.getElementById('playSong').addEventListener('click',start);
+document.getElementById('again').addEventListener('click',start);
+document.getElementById('changeSong').addEventListener('click',()=>showScreen('songs'));
+document.querySelectorAll('[data-song]').forEach(b=>b.addEventListener('click',()=>{selectedSong=b.dataset.song;document.querySelectorAll('[data-song]').forEach(x=>{x.classList.toggle('selected',x===b);x.querySelector('.check').textContent=x===b?'✓':'';});}));
+document.querySelectorAll('[data-lane]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();hit(Number(b.dataset.lane));}));
+canvas.addEventListener('pointerdown',e=>{if(!playing)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,left=W*.055,right=W*.945;hit(Math.max(0,Math.min(3,Math.floor((x-left)/((right-left)/4)))));});
+window.addEventListener('resize',resize);document.getElementById('playerName').value=player.name;document.getElementById('avatarPreview').textContent=player.avatar;document.getElementById('finalAvatar').textContent=player.avatar;document.getElementById('finalAvatar').style.borderColor=player.color;document.getElementById('finalPlayerName').textContent=player.name;document.getElementById('speedSetting').value=100;resize();updateStats();
+})();
+</script>
+</body></html>
